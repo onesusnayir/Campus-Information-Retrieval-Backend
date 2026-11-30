@@ -2,12 +2,18 @@
 import json
 import re
 import math
+import nltk
 
+from pathlib import Path
 from nltk.corpus import stopwords
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from Sastrawi.Stemmer.StemmerFactory import StemmerFactory
 from datetime import datetime
+
+BASE_DIR = Path(__file__).resolve().parent
+
+nltk.data.path.append(str(BASE_DIR / "nltk_data"))
 
 stop_words = set(stopwords.words("indonesian"))
 
@@ -15,14 +21,13 @@ app = Flask(__name__)
 CORS(app)
 
 # Load Data: Collection.json & inverted_index.json
-with open("inverted_index.json", "r", encoding="utf-8") as file:
-    inverted_index = json.load(file)
+def load_json(filename):
+    with open(BASE_DIR / filename, "r", encoding="utf-8") as file:
+        return json.load(file)
 
-with open("collection.json", "r", encoding="utf-8") as file:
-    collection = json.load(file)
-
-with open("index_metadata.json", "r", encoding="utf-8") as file:
-    index_metadata = json.load(file)
+inverted_index = load_json("inverted_index.json")
+collection = load_json("collection.json")
+index_metadata = load_json("index_metadata.json")
 
 
 # Inisialisasi stemmer 
