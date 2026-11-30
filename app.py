@@ -333,6 +333,13 @@ def vector_space_model(query):
     return results
 
 # API ROUTES
+@app.route("/", methods=["GET"])
+def home():
+    return jsonify({
+        "status": "success",
+        "message": "Campus Information Retrieval API is running"
+    })
+
 # Boolean Model
 @app.route("/api/search/boolean", methods=["GET"])
 def search_boolean():
