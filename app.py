@@ -92,7 +92,7 @@ def boolean_retrieval(query):
 
     # Tokenisasi operator dan kata
     query_tokens = re.findall(
-        r"\(|\)|AND|OR|NOT|DAN|ATAU|BUKAN|[^\s()]+",
+        r"\(|\)|\b(?:AND|OR|NOT|DAN|ATAU|BUKAN)\b|[^\s()]+",
         query,
         flags=re.IGNORECASE
     )
