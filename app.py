@@ -72,6 +72,31 @@ def preprocess(text):
 
     return tokens
 
+# Menghitung panjang vektor dokumen
+def calculate_document_lengths():
+
+    document_lengths = {
+        doc_id: 0
+        for doc_id in all_document_ids
+    }
+
+    for term_data in inverted_index.values():
+
+        for posting in term_data.get("posting_list", []):
+
+            doc_id = posting["doc_id"]
+
+            if doc_id in document_lengths:
+
+                weight = posting["tfidf"]
+
+                document_lengths[doc_id] += weight ** 2
+
+    return {
+        doc_id: math.sqrt(length)
+        for doc_id, length in document_lengths.items()
+    }
+
 
 # Inverted Index
 def get_posting_list(term):
@@ -295,21 +320,11 @@ def vector_space_model(query):
     # Cosine Similarity
     results = []
 
+    document_lengths = calculate_document_lengths()
+
     for doc_id, dot_product in scores.items():
 
-        document_length = 0
-
-        for term in query_weights:
-
-            posting = get_posting_list(term)
-
-            if doc_id in posting:
-
-                doc_weight = posting[doc_id]["tfidf"]
-
-                document_length += doc_weight ** 2
-
-        document_length = math.sqrt(document_length)
+        document_length = document_lengths.get(doc_id, 0)
 
         if document_length == 0:
             continue
